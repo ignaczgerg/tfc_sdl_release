@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+outputs/
+runs/
+wandb/
+data/cached_tensors/
+*_mask.png
+*.tiff_*x*.pt
+RadImageNet_pytorch/
+
+# large checkpoints are distributed separately (see README), not through git
+weights/film_unet_resnet34.pth
+weights/film_classifier_resnet50.pt

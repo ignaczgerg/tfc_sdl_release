@@ -1,0 +1,20 @@
+# Bayesian optimization
+numpy<2
+scipy<1.13
+GPy==1.13.2
+matplotlib<3.9
+rdkit
+pandas
+scikit-learn
+
+# film detection
+torch
+torchvision
+segmentation-models-pytorch
+pillow
+tqdm
+wandb            # optional, only for --wandb logging
+
+# vial detection (separate environment recommended)
+# tensorflow
+# pypylon
