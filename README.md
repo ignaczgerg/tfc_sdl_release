@@ -2,13 +2,7 @@
 
 Code and trained models for the three machine-learning components of the platform:
 
-Weights can be downloaded from Zenodo: 
-
-| Folder | Question | Model |
-|---|---|---|
-| `bayesian_optimization/` | Which reactions to run next? | Gaussian-process classifier with a Tanimoto + RBF kernel |
-| `film_detection/` | Did a film form at the interface? | U-Net (ResNet-34) segmentation + mask-guided ResNet-50 classifier |
-| `vial_detection/` | Is a vial in front of the camera? | Small CNN (TensorFlow Lite) |
+Weights can be downloaded from Zenodo: [10.5281/zenodo.25081773](https://zenodo.org/records/25081773) 
 
 This release covers the models only, not the robotic closed loop, which needs the hardware.
 All scripts read and write local files (CSV tables and image folders).
