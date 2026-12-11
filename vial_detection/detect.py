@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Watch the camera stream and keep only the frames that show a vial.
 
 Frames are grabbed from a Basler camera (pypylon), down-scaled to 48x30 pixels and
@@ -17,13 +16,15 @@ import time
 
 import numpy as np
 from PIL import Image
-from pypylon import pylon
 
 try:  # TensorFlow Lite runtime on the edge device, full TensorFlow elsewhere
     from tflite_runtime.interpreter import Interpreter
 except ImportError:
-    import tensorflow as tf
-    Interpreter = tf.lite.Interpreter
+    try:
+        from ai_edge_litert.interpreter import Interpreter
+    except ImportError:
+        import tensorflow as tf
+        Interpreter = tf.lite.Interpreter
 
 
 def preprocess_image(image):
@@ -73,6 +74,7 @@ def process_buffer(classifier, image_buffer, folder_path, threshold, max_images)
 
 def capture_and_process_images(camera, classifier, folder_path, buffer_size, threshold,
                                max_images):
+    from pypylon import pylon
     image_buffer = []
     converter = pylon.ImageFormatConverter()
     converter.OutputPixelFormat = pylon.PixelType_BGR8packed
@@ -108,6 +110,7 @@ def main():
     os.makedirs(args.output_dir, exist_ok=True)
     classifier = VialClassifier(args.model)
 
+    from pypylon import pylon  # imported here so the classifier runs without a camera
     print("Initializing camera")
     camera = pylon.InstantCamera(pylon.TlFactory.GetInstance().CreateFirstDevice())
     camera.StartGrabbing(pylon.GrabStrategy_LatestImageOnly)

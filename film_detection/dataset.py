@@ -3,8 +3,7 @@ from torch.utils.data import Dataset
 from pathlib import Path
 
 class VialDataset(Dataset):
-    def __init__(self, csv_file, mode, target_size=(1920,1200),
-                 cache_dir="data/cache"):
+    def __init__(self, csv_file, cache_dir="data/cache"):
         self.items = [l.strip().split(",") for l in open(csv_file) if l.strip()]
         self.cache = Path(cache_dir)
 

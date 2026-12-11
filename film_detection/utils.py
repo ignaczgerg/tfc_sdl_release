@@ -1,20 +1,10 @@
 import os
-import pandas as pd
-import numpy as np
-from PIL import Image
-from PIL import ImageStat, ImageFilter
-import numpy as np
-import torch 
-from torch import utils 
-from torch.utils import data
-from torch.utils.data import Dataset, DataLoader
-from glob import glob
 import hashlib
-from multiprocessing import Pool
-from config import NUMBER_IMAGES_PER_EXPERIMENT
 from pathlib import Path
 
-import torch.nn.functional as F
+import numpy as np
+import torch
+from PIL import Image
 
 def hard_crop_with_unet(gray_np, seg_model, device, margin=6):
     """
@@ -53,140 +43,6 @@ def convert_key(key):
     if tokens[0] in mapping:
         tokens[0] = mapping[tokens[0]]
     return ".".join(tokens)
-
-def compute_brightness(image: Image.Image) -> float:
-    """Mean pixel value of grayscale image."""
-    return ImageStat.Stat(image.convert("L")).mean[0]
-
-
-def score_and_select_images(folder_path: str, n: int) -> list[str]:
-    """
-    Pick the n brightest TIFFs in folder_path.
-    No longer computes sharpness, no separate Pool.
-    n: number of images to select
-    """
-    paths = sorted(glob(os.path.join(folder_path, "*.tiff")))
-    # read brightness of each
-    data = []
-    for p in paths:
-        try:
-            with Image.open(p) as img:
-                br = compute_brightness(img)
-            data.append((p, br))
-        except:
-            continue
-
-    # if fewer than n, just return all
-    if len(data) <= n:
-        return [p for p,_ in data]
-
-    # sort by brightness descending, take top n
-    data.sort(key=lambda x: x[1], reverse=True)
-    start_index = len(data) // 4  # Start from the upper quarter
-    data = data[start_index:]
-    if len(data) <= n:
-        return [p for p,_ in data]
-    
-    return [p for p,_ in data[:n]]
-
-
-class ImageLabelDataset(Dataset):
-    def __init__(self, df, target_size, mode='train',
-                 reprocess=False, seg_model=None, use_roi=False,
-                 roi_margin=1, device='cpu'):
-        df = df.dropna(subset=["class"])
-        df["class"] = df["class"].astype(int)
-        self.df = df.reset_index(drop=True)
-        self.target_size = target_size
-        self.mode = mode
-        self.reprocess = reprocess
-        self.seg_model, self.use_roi = seg_model, use_roi
-        self.roi_margin, self.device = roi_margin, device
-
-
-    def __len__(self):
-        return len(self.df)
-
-
-    def __getitem__(self, idx):
-        row   = self.df.iloc[idx]
-        label = int(row["class"])
-
-        # make sure the name exists even if parse_image crashes
-        mask_tensor = None
-        img_tensor, mask_tensor = parse_image(
-            row["full_path"],
-            self.target_size,
-            force_reprocess=self.reprocess,
-            seg_model=self.seg_model,
-            use_roi=self.use_roi,
-            margin=self.roi_margin,
-            device=self.device
-        )
-
-        # ------------------------------------------------------------------ #
-        # If anything went wrong, fall back to an empty image / mask
-        # ------------------------------------------------------------------ #
-        if img_tensor is None:
-            img_tensor = torch.zeros(
-                (1, self.target_size[1], self.target_size[0]),
-                dtype=torch.float32
-            )
-        if mask_tensor is None:
-            mask_tensor = torch.zeros_like(img_tensor)
-
-        return (img_tensor, mask_tensor), label
-
-
-
-
-def find_all_csvs(parent_dir):
-    """
-    Recursively finds all 'location_and_class.csv' files within the given parent directory.
-    Returns a list of CSV file paths.
-    """
-    csv_files = []
-    for root, dirs, files in os.walk(parent_dir):
-        if "location_and_class.csv" in files:
-            csv_files.append(os.path.join(root, "location_and_class.csv"))
-    print(f'Found {len(csv_files)} CSV files.')
-    return csv_files
-
-
-def load_and_merge_csvs(parent_dir, old_base=None, new_base=None, no_score=False):
-    """Merge all location_and_class.csv files below parent_dir.
-
-    If the CSVs were written on another machine, `old_base`/`new_base` rewrite the
-    leading part of the stored image paths.
-    """
-    csv_files = find_all_csvs(parent_dir)
-    all_rows = []
-
-    for csv_file in csv_files:
-        df = pd.read_csv(csv_file, sep=',', header=None, names=["path", "class"])
-        print(f'Loaded {csv_file} with len: {len(df)}')
-
-        if old_base and new_base:
-            df["path"] = df["path"].str.replace(old_base, new_base, regex=False)
-        df["full_path"] = df["path"]
-
-        for _, row in df.iterrows():
-            try:
-                label = int(row["class"])
-            except:
-                continue
-            if no_score:
-                all_rows.append({"full_path": row["full_path"], "class": label})
-            else:
-                folder = os.path.dirname(row["full_path"])
-                selected_images = score_and_select_images(folder, NUMBER_IMAGES_PER_EXPERIMENT)
-                for img_path in selected_images:
-                    all_rows.append({"full_path": img_path, "class": label})
-
-    merged_df = pd.DataFrame(all_rows)
-    # merged_df = merged_df.dropna(subset=["class"])
-    print(f"Expanded DataFrame shape: {merged_df.shape}")
-    return merged_df
 
 # optional folder for the resized mask PNGs written by parse_image (for visual checks)
 MASK_PNG_DIR = os.environ.get("FILM_MASK_PNG_DIR")

@@ -1,6 +1,5 @@
 import os
 import argparse
-from glob import glob
 
 import torch
 from PIL import Image

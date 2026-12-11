@@ -32,13 +32,3 @@ class TanimotoKernel(Kern):
 
     def gradients_X(self, dL_dK, X, X2=None):
         return np.zeros_like(X)
-
-    def to_dict(self):
-        input_dict = super()._save_to_input_dict()
-        input_dict["class"] = "TanimotoKernel"
-        input_dict["variance"] = float(self.variance)
-        return input_dict
-
-    @staticmethod
-    def from_dict(d):
-        return TanimotoKernel(input_dim=d["input_dim"], variance=d["variance"], name=d["name"])

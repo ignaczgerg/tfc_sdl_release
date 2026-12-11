@@ -5,10 +5,7 @@ Expects data/train.csv, data/val.csv and data/test.csv (see build_manifest.py an
 split_manifest.py) and the tensors written by cache_masks.py.
 """
 import os
-import pandas as pd
 import numpy as np
-from PIL import Image
-from PIL import ImageStat, ImageFilter
 import datetime
 import json
 import random
@@ -16,29 +13,17 @@ import random
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import Dataset, DataLoader
-import torchvision.models as models
-from collections import OrderedDict
+from torch.utils.data import DataLoader
 import argparse
-from glob import glob
 import torch._dynamo
 torch._dynamo.config.suppress_errors = True
-from multiprocessing import Pool
-from sklearn.model_selection import train_test_split
 
-from utils import (
-    compute_brightness, convert_key, score_and_select_images,
-    ImageLabelDataset, find_all_csvs, load_and_merge_csvs, parse_image
-)
 from config import (
     base_dir, target_size, batch_size, num_classes,
-    epochs, validation_split, pretrained_path, binary_classes,
-    NUMBER_IMAGES_PER_EXPERIMENT, CACHE_PATH
+    epochs, validation_split, pretrained_path, binary_classes, CACHE_PATH
 )
 from model import PretrainedModel
 from dataset import VialDataset
-
-print("imports finished")
 
 parser = argparse.ArgumentParser(description="Run ResNet training for vial images")
 parser.add_argument(
@@ -46,32 +31,14 @@ parser.add_argument(
     help="Enable Weights & Biases logging (True/False); log in beforehand with `wandb login`"
 )
 parser.add_argument(
-    '--refresh', action='store_true',
-    help="Force refresh of merged image-label dataset"
-)
-parser.add_argument(
-    '--reprocess', action='store_true',
-    help="Force reprocessing of image tensors even if .pt exists"
-)
-parser.add_argument(
-    '--no_score', action='store_true',
-    help="Skip image scoring and use original paths from CSVs"
-)
-parser.add_argument(
     '--ternary_classes', action='store_true',
     help="Keep only classes 0, 1 and 3"
-)
-parser.add_argument(
-    '--include_folders', type=str, default=None,
-    help="Comma-separated list of folder names (e.g. 2025_03_20_17_44_42_652) to include"
 )
 args = parser.parse_args()
 
 if args.ternary_classes:
     print("[!] Running in ternary mode: remapping 3→2, num_classes=3")
     num_classes = 3
-else:
-    num_classes = num_classes  # from config
 
 
 use_wandb = args.wandb
@@ -131,8 +98,6 @@ if use_wandb:
 train_loader = DataLoader(
     VialDataset(
         "data/train.csv",
-        mode="train",
-        target_size=target_size,
         cache_dir=CACHE_PATH
     ),
     batch_size=batch_size, shuffle=True, num_workers=8, pin_memory=True
@@ -141,8 +106,6 @@ train_loader = DataLoader(
 val_loader = DataLoader(
     VialDataset(
         "data/val.csv",
-        mode="val",
-        target_size=target_size,
         cache_dir=CACHE_PATH
     ),
     batch_size=batch_size, shuffle=False, num_workers=8, pin_memory=True
@@ -151,8 +114,6 @@ val_loader = DataLoader(
 test_loader = DataLoader(
     VialDataset(
         "data/test.csv",
-        mode="test",
-        target_size=target_size,
         cache_dir=CACHE_PATH
     ),
     batch_size=batch_size, shuffle=False, num_workers=8, pin_memory=True

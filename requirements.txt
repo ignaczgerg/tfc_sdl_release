@@ -2,7 +2,7 @@
 numpy<2
 scipy<1.13
 GPy==1.13.2
-matplotlib<3.9
+matplotlib<3.9   # imported by GPy
 rdkit
 pandas
 scikit-learn
@@ -13,8 +13,10 @@ torchvision
 segmentation-models-pytorch
 pillow
 tqdm
-wandb            # optional, only for --wandb logging
 
-# vial detection (separate environment recommended)
-# tensorflow
-# pypylon
+# vial detection
+ai-edge-litert   # TFLite interpreter for the released classifier
+# tensorflow     # training and conversion (separate environment recommended)
+# pypylon        # live camera
+
+pytest

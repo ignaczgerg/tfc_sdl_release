@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+.pytest_cache/
 .DS_Store
 .ipynb_checkpoints/
 outputs/
@@ -13,3 +14,5 @@ RadImageNet_pytorch/
 # large checkpoints are distributed separately (see README), not through git
 weights/film_unet_resnet34.pth
 weights/film_classifier_resnet50.pt
+weights.zip
+weights/*

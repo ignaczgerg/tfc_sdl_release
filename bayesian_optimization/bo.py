@@ -102,7 +102,6 @@ class FittedModels:
     feas_temp_gp: GPy.models.GPClassification
     feas_time_gp: GPy.models.GPClassification
     scaler: MinMaxScaler
-    X_fp: np.ndarray
 
 
 def build_training_set(reactions: pd.DataFrame, chemical_space: pd.DataFrame, n_bits: int):
@@ -146,7 +145,7 @@ def fit_models(reactions: pd.DataFrame, chemical_space: pd.DataFrame, config: Co
                                                kernel=RBF(input_dim=X_combined.shape[1]))
     feas_time_gp.optimize()
 
-    return FittedModels(film_gp, feas_temp_gp, feas_time_gp, scaler, X_fp)
+    return FittedModels(film_gp, feas_temp_gp, feas_time_gp, scaler)
 
 
 # --------------------------------------------------------------------------- #
@@ -195,10 +194,9 @@ def sample_candidates(chemical_space: pd.DataFrame, scaler: MinMaxScaler, config
     return np.array(candidates), metadata
 
 
-def select_diverse(ranking, metadata, config: Config, exclude_monomers: Optional[set] = None):
+def select_diverse(ranking, metadata, config: Config):
     """Walk down the ranking, keeping at most `max_per_monomer` reactions per monomer."""
     selected, counts, seen_pairs = [], defaultdict(int), set()
-    exclude_monomers = exclude_monomers or set()
 
     for idx in ranking:
         a, b = metadata[idx][0], metadata[idx][1]
@@ -207,8 +205,6 @@ def select_diverse(ranking, metadata, config: Config, exclude_monomers: Optional
             continue
         if b not in config.allowed_monomers:
             warnings.warn(f"Monomer B {b} not in allowed_monomers; skipping.")
-            continue
-        if a in exclude_monomers:
             continue
         if (a, b) in seen_pairs:
             continue

@@ -1,5 +1,5 @@
 """Split a manifest CSV (image_path,class) into stratified train / val / test files."""
-import pandas as pd, argparse, numpy as np
+import pandas as pd, argparse
 from sklearn.model_selection import train_test_split
 
 def main(manifest, out_dir,drop_errors, seed=8):

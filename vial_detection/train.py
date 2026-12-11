@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Train the small CNN that decides whether a vial is in front of the camera.
 
 The data folder needs two sub-folders with .tiff frames:
@@ -112,7 +111,6 @@ def main():
                                                      patience=3, verbose=1)
     model.fit(train_dataset, epochs=args.epochs, validation_data=val_dataset,
               callbacks=[reduce_lr])
-    print('Training complete')
 
     model.save(args.out)
     print(f'Saved {args.out}')

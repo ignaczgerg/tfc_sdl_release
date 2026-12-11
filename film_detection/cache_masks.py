@@ -4,7 +4,6 @@
 The classifier (train_classifier.py) reads these cached tensors.
 """
 
-import os
 import argparse
 from pathlib import Path
 from collections import deque

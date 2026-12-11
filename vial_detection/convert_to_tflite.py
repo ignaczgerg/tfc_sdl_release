@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Convert the trained Keras vial classifier to TensorFlow Lite for the edge device.
 
 Example
